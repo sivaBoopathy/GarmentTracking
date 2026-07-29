@@ -1,0 +1,292 @@
+/* =========================================================
+   Fashion Technology - Garment Bundle Operation Tracking System
+   Theme: Modern Dark Blue Industrial Aesthetic
+   ========================================================= */
+
+:root {
+    --bg-dark: #0F172A;
+    --card-bg: #1E293B;
+    --card-border: #334155;
+    --accent-blue: #2563EB;
+    --accent-blue-hover: #1D4ED8;
+    --glow-blue: rgba(37, 99, 235, 0.4);
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+    --success-green: #10B981;
+    --warning-amber: #F59E0B;
+    --danger-red: #EF4444;
+    --info-cyan: #06B6D4;
+    --sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+}
+
+/* Glassmorphism Card Style */
+.glass-card {
+    background: rgba(30, 41, 59, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-card:hover {
+    border-color: #475569;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+/* Navbar Customization */
+.navbar-custom {
+    background-color: rgba(15, 23, 42, 0.95) !important;
+    border-bottom: 1px solid var(--card-border);
+    backdrop-filter: blur(10px);
+}
+
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    color: #60A5FA !important;
+}
+
+.nav-link {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: #60A5FA !important;
+}
+
+/* Stat Metric Cards */
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem;
+}
+
+.stat-card .stat-icon {
+    position: absolute;
+    right: 1.25rem;
+    top: 1.25rem;
+    font-size: 2.5rem;
+    opacity: 0.2;
+}
+
+.stat-card .stat-value {
+    font-size: 2.25rem;
+    font-weight: 800;
+    margin: 0.5rem 0 0.2rem 0;
+}
+
+.stat-card .stat-label {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+}
+
+/* Department Flow Badges & Buttons */
+.badge-status {
+    padding: 0.4em 0.8em;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.badge-pending {
+    background-color: rgba(245, 158, 11, 0.15);
+    color: #FBBF24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.badge-running {
+    background-color: rgba(37, 99, 235, 0.2);
+    color: #60A5FA;
+    border: 1px solid rgba(37, 99, 235, 0.4);
+    animation: pulse-blue 2s infinite;
+}
+
+.badge-completed {
+    background-color: rgba(16, 185, 129, 0.15);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-delay {
+    background-color: rgba(239, 68, 68, 0.2);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+@keyframes pulse-blue {
+    0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.4); }
+    70% { box-shadow: 0 0 0 8px rgba(37, 99, 235, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+}
+
+/* Production Pipeline Tracker Visual */
+.pipeline-tracker {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    margin: 2rem 0;
+}
+
+.pipeline-tracker::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #334155;
+    z-index: 1;
+    transform: translateY(-50%);
+}
+
+.pipeline-step {
+    position: relative;
+    z-index: 2;
+    background: var(--card-bg);
+    border: 2px solid #334155;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: all 0.3s ease;
+}
+
+.pipeline-step.done {
+    background: var(--success-green);
+    border-color: var(--success-green);
+    color: #000;
+}
+
+.pipeline-step.active {
+    background: var(--accent-blue);
+    border-color: #60A5FA;
+    color: #FFF;
+    box-shadow: 0 0 15px var(--glow-blue);
+}
+
+.pipeline-label {
+    position: absolute;
+    top: 55px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* Tables styling */
+.table-custom {
+    color: var(--text-primary);
+}
+
+.table-custom th {
+    background-color: #111827;
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--card-border);
+}
+
+.table-custom td {
+    border-bottom: 1px solid var(--card-border);
+    vertical-align: middle;
+}
+
+/* Buttons */
+.btn-primary-custom {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    border: none;
+    color: #FFF;
+    font-weight: 600;
+    padding: 0.6rem 1.4rem;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    transition: all 0.2s ease;
+}
+
+.btn-primary-custom:hover {
+    background: linear-gradient(135deg, #1D4ED8 0%, #1E40AF 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    color: #FFF;
+}
+
+.btn-success-custom {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    border: none;
+    color: #FFF;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 0.6rem 1.4rem;
+    transition: all 0.2s ease;
+}
+
+.btn-success-custom:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    color: #FFF;
+}
+
+/* QR Code Display Card */
+.qr-preview-box {
+    background: #FFFFFF;
+    padding: 1.25rem;
+    border-radius: 12px;
+    display: inline-block;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+/* Modal Dark styling */
+.modal-content-custom {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    color: var(--text-primary);
+}
+
+.modal-header-custom {
+    border-bottom: 1px solid var(--card-border);
+}
+
+.modal-footer-custom {
+    border-top: 1px solid var(--card-border);
+}
+
+/* Print CSS */
+@media print {
+    body {
+        background-color: #FFF !important;
+        color: #000 !important;
+    }
+    .no-print {
+        display: none !important;
+    }
+    .print-only {
+        display: block !important;
+    }
+    .qr-preview-box {
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+    }
+}

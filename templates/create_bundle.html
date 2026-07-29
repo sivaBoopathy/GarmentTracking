@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Create Garment Bundle - Cutting Department{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9 col-xl-8">
+        <div class="card glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-secondary">
+                <div>
+                    <h3 class="fw-bold text-light mb-1">
+                        <i class="fa-solid fa-scissors text-primary me-2"></i>Cutting Department - Bundle Creation
+                    </h3>
+                    <p class="text-secondary small mb-0">Enter lot parameters to generate unique bundle tracking record & QR label</p>
+                </div>
+                <span class="badge bg-primary px-3 py-2 fs-7"><i class="fa-solid fa-tag me-1"></i> Cutting Stage</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('create_bundle') }}">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="bundle_id" class="form-label text-secondary small fw-bold">BUNDLE ID / NUMBER</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-barcode"></i></span>
+                            <input type="text" class="form-control bg-dark text-light border-secondary fw-bold" id="bundle_id" name="bundle_id" value="{{ suggested_id }}" required>
+                        </div>
+                        <div class="form-text text-muted fs-7">Auto-generated unique bundle identifier (editable).</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="style_no" class="form-label text-secondary small fw-bold">STYLE NUMBER *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-shirt"></i></span>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" id="style_no" name="style_no" placeholder="e.g. STL-DENIM-501" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="po_no" class="form-label text-secondary small fw-bold">PO NUMBER (PURCHASE ORDER) *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-file-contract"></i></span>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" id="po_no" name="po_no" placeholder="e.g. PO-98421" required>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="buyer" class="form-label text-secondary small fw-bold">BUYER NAME *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-building"></i></span>
+                            <input type="text" class="form-control bg-dark text-light border-secondary" id="buyer" name="buyer" placeholder="e.g. Levi Strauss & Co" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="color" class="form-label text-secondary small fw-bold">COLOR *</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="color" name="color" placeholder="e.g. Navy Blue" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="size" class="form-label text-secondary small fw-bold">SIZE *</label>
+                        <select class="form-select bg-dark text-light border-secondary" id="size" name="size" required>
+                            <option value="" disabled selected>Select Size...</option>
+                            <option value="XS">XS</option>
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                            <option value="3XL">3XL</option>
+                            <option value="MIXED">MIXED LOT</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="quantity" class="form-label text-secondary small fw-bold">QUANTITY (PCS) *</label>
+                        <input type="number" class="form-control bg-dark text-light border-secondary" id="quantity" name="quantity" min="1" placeholder="e.g. 50" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="fabric" class="form-label text-secondary small fw-bold">FABRIC TYPE & GSM *</label>
+                        <input type="text" class="form-control bg-dark text-light border-secondary" id="fabric" name="fabric" placeholder="e.g. 100% Cotton Denim 14oz" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="supervisor_display" class="form-label text-secondary small fw-bold">SUPERVISOR NAME</label>
+                        <input type="text" class="form-control bg-dark text-muted border-secondary" id="supervisor_display" value="{{ current_user.username }}" readonly>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="remarks" class="form-label text-secondary small fw-bold">REMARKS / PRODUCTION NOTES</label>
+                    <textarea class="form-control bg-dark text-light border-secondary" id="remarks" name="remarks" rows="2" placeholder="Optional notes for sewing/finishing line..."></textarea>
+                </div>
+
+                <div class="d-flex justify-content-end gap-3 pt-3 border-top border-secondary">
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary px-4">Cancel</a>
+                    <button type="submit" class="btn btn-primary-custom px-5">
+                        <i class="fa-solid fa-qrcode me-2"></i> Generate Bundle & QR Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

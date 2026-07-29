@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Reprint QR Label - {{ bundle.bundle_id }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        .qr-label-card {
+            background: #ffffff;
+            border: 2px solid #000;
+            border-radius: 8px;
+            width: 380px;
+            padding: 16px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .qr-img {
+            width: 140px;
+            height: 140px;
+        }
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .qr-label-card { box-shadow: none; margin: 0 auto; page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <div class="text-center mb-3 no-print">
+        <button onclick="window.print()" class="btn btn-primary btn-lg">
+            🖨️ Print QR Ticket Label
+        </button>
+        <button onclick="window.close()" class="btn btn-outline-secondary btn-lg ms-2">
+            Close
+        </button>
+    </div>
+
+    <div class="qr-label-card">
+        <div class="text-center border-bottom pb-2 mb-2">
+            <h6 class="fw-bold mb-0 text-uppercase">GARMENT BUNDLE IDENTIFIER</h6>
+            <h5 class="fw-bold text-primary mb-0">{{ bundle.bundle_id }}</h5>
+        </div>
+
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <table class="table table-sm table-borderless mb-0 fs-7">
+                    <tr><td><strong>STYLE:</strong></td><td>{{ bundle.style_no }}</td></tr>
+                    <tr><td><strong>PO:</strong></td><td>{{ bundle.po_no }}</td></tr>
+                    <tr><td><strong>COLOR:</strong></td><td>{{ bundle.color }}</td></tr>
+                    <tr><td><strong>SIZE:</strong></td><td>{{ bundle.size }}</td></tr>
+                    <tr><td><strong>QTY:</strong></td><td><strong class="fs-6">{{ bundle.quantity }} Pcs</strong></td></tr>
+                </table>
+            </div>
+            <div class="text-center">
+                {% if bundle.qr_path %}
+                <img src="{{ bundle.qr_path }}" class="qr-img border p-1" alt="QR">
+                {% else %}
+                <div class="border p-4">No QR</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="border-top pt-2 mt-2 text-center fs-7 text-muted">
+            BUYER: <strong>{{ bundle.buyer }}</strong> | CREATED: {{ bundle.created_date.strftime('%Y-%m-%d') if bundle.created_date else '' }}
+        </div>
+    </div>
+</body>
+</html>

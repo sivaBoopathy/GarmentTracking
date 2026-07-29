@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% block title %}Bundle Details - {{ bundle.bundle_id }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <a href="{{ url_for('bundle_history') }}" class="text-secondary text-decoration-none small">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to Directory
+        </a>
+        <h2 class="fw-bold text-light mt-1 mb-0">
+            Bundle Timeline: <span class="text-info">{{ bundle.bundle_id }}</span>
+        </h2>
+    </div>
+    <div>
+        <a href="{{ url_for('reprint_qr', bundle_id=bundle.bundle_id) }}" class="btn btn-outline-light me-2" target="_blank">
+            <i class="fa-solid fa-print me-1"></i> Print QR Label
+        </a>
+        <a href="{{ url_for('scan_page') }}" class="btn btn-primary-custom">
+            <i class="fa-solid fa-barcode me-1"></i> Scan Next Bundle
+        </a>
+    </div>
+</div>
+
+<!-- Department Process Flow Visual Tracker -->
+<div class="card glass-card p-4 mb-4">
+    <h5 class="fw-bold text-light mb-4">
+        <i class="fa-solid fa-route text-primary me-2"></i>Manufacturing Department Pipeline Progress
+    </h5>
+    
+    <div class="pipeline-tracker px-4">
+        {% for dept in flow %}
+            {% set is_done = false %}
+            {% set is_active = false %}
+            
+            {% for op in operations %}
+                {% if op.department == dept and op.status == 'Completed' %}
+                    {% set is_done = true %}
+                {% elif op.department == dept and op.status == 'Running' %}
+                    {% set is_active = true %}
+                {% endif %}
+            {% endfor %}
+
+            <div class="text-center position-relative">
+                <div class="pipeline-step {% if is_done %}done{% elif is_active %}active{% endif %}">
+                    {% if is_done %}
+                        <i class="fa-solid fa-check"></i>
+                    {% else %}
+                        {{ loop.index }}
+                    {% endif %}
+                </div>
+                <div class="pipeline-label">{{ dept }}</div>
+            </div>
+        {% endfor %}
+
+        <!-- Completed Marker -->
+        {% set all_done = bundle.current_status == 'Completed' %}
+        <div class="text-center position-relative">
+            <div class="pipeline-step {% if all_done %}done{% endif %}">
+                <i class="fa-solid fa-flag-checkered"></i>
+            </div>
+            <div class="pipeline-label">Packed</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Bundle Info Specifications Box -->
+    <div class="col-lg-4">
+        <div class="card glass-card p-4 h-100">
+            <div class="text-center mb-4">
+                <div class="qr-preview-box mb-3">
+                    {% if bundle.qr_path %}
+                    <img src="{{ bundle.qr_path }}" alt="QR Code" width="160" height="160">
+                    {% else %}
+                    <i class="fa-solid fa-qrcode fs-1 text-dark"></i>
+                    {% endif %}
+                </div>
+                <h5 class="fw-bold text-light mb-0">{{ bundle.bundle_id }}</h5>
+                <span class="badge bg-primary mt-1">{{ bundle.current_department }} Department</span>
+            </div>
+
+            <ul class="list-group list-group-flush bg-transparent border-0 fs-7">
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Style Number:</span> <strong class="text-light">{{ bundle.style_no }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Purchase Order:</span> <strong class="text-light">{{ bundle.po_no }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Buyer:</span> <strong class="text-light">{{ bundle.buyer }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Color & Size:</span> <strong class="text-light">{{ bundle.color }} ({{ bundle.size }})</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Quantity:</span> <strong class="text-warning fw-bold">{{ bundle.quantity }} Pieces</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Fabric Type:</span> <strong class="text-light">{{ bundle.fabric }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-secondary d-flex justify-content-between">
+                    <span>Created Date:</span> <strong class="text-light">{{ bundle.created_date.strftime('%Y-%m-%d %H:%M') if bundle.created_date else '' }}</strong>
+                </li>
+                <li class="list-group-item bg-transparent text-secondary border-0 d-flex justify-content-between">
+                    <span>Supervisor:</span> <strong class="text-light">{{ bundle.supervisor_name }}</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Operations History Log -->
+    <div class="col-lg-8">
+        <div class="card glass-card p-4 h-100">
+            <h5 class="fw-bold text-light mb-3">
+                <i class="fa-solid fa-list-check text-info me-2"></i>Department Log History
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Supervisor</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if operations %}
+                            {% for op in operations %}
+                            <tr>
+                                <td><strong class="text-light">{{ op.department }}</strong></td>
+                                <td>{{ op.supervisor }}</td>
+                                <td>{{ op.start_time.strftime('%H:%M:%S (%d %b)') if op.start_time else '' }}</td>
+                                <td>
+                                    {% if op.end_time %}
+                                        {{ op.end_time.strftime('%H:%M:%S (%d %b)') }}
+                                    {% else %}
+                                        <span class="text-warning">In Progress...</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if op.duration %}
+                                        <span class="fw-bold text-info">{{ op.duration }} mins</span>
+                                    {% else %}
+                                        --
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if op.status == 'Completed' %}
+                                        <span class="badge badge-completed">Completed</span>
+                                    {% else %}
+                                        <span class="badge badge-running">Running</span>
+                                    {% endif %}
+
+                                    {% if op.is_delayed %}
+                                        <span class="badge badge-delay ms-1"><i class="fa-solid fa-triangle-exclamation"></i> Delayed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No operation logs recorded yet.</td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Real-Time Production Dashboard - GarmentTrack{% endblock %}
+
+{% block content %}
+<!-- Header Title & Live Refresh Status -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-light mb-1">
+            <i class="fa-solid fa-gauge-high text-primary me-2"></i>Real-Time Production Monitoring
+        </h2>
+        <p class="text-secondary small mb-0">Garment Bundle Operation Tracking & Live Department Analytics</p>
+    </div>
+    <div>
+        <span class="badge bg-success bg-opacity-20 text-success border border-success px-3 py-2 me-2">
+            <i class="fa-solid fa-wifi me-1"></i> Live Monitoring Active
+        </span>
+        <button id="btnRefreshDashboard" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh Data
+        </button>
+    </div>
+</div>
+
+<!-- Metric Stat Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <div class="card glass-card stat-card border-start border-primary border-4">
+            <i class="fa-solid fa-boxes-stacked stat-icon text-primary"></i>
+            <div class="stat-label">Total Garment Bundles</div>
+            <div class="stat-value text-primary" id="cardTotalBundles">--</div>
+            <div class="text-secondary fs-7"><i class="fa-solid fa-layer-group me-1"></i> Registered in System</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card glass-card stat-card border-start border-info border-4">
+            <i class="fa-solid fa-spinner stat-icon text-info"></i>
+            <div class="stat-label">Running Bundles</div>
+            <div class="stat-value text-info" id="cardRunningBundles">--</div>
+            <div class="text-secondary fs-7"><i class="fa-solid fa-gears me-1"></i> Operations in Progress</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card glass-card stat-card border-start border-success border-4">
+            <i class="fa-solid fa-circle-check stat-icon text-success"></i>
+            <div class="stat-label">Completed Bundles</div>
+            <div class="stat-value text-success" id="cardCompletedBundles">--</div>
+            <div class="text-secondary fs-7"><i class="fa-solid fa-check-double me-1"></i> Fully Packed Lots</div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <div class="card glass-card stat-card border-start border-warning border-4">
+            <i class="fa-solid fa-shirt stat-icon text-warning"></i>
+            <div class="stat-label">Today's Output (Pcs)</div>
+            <div class="stat-value text-warning" id="cardTodayPieces">--</div>
+            <div class="text-secondary fs-7"><i class="fa-solid fa-calendar-day me-1"></i> Processed Pieces</div>
+        </div>
+    </div>
+</div>
+
+<!-- Production Analytics Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Department-wise Active Load (Bar Chart) -->
+    <div class="col-lg-8">
+        <div class="card glass-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-light mb-0">
+                    <i class="fa-solid fa-chart-column text-info me-2"></i>Department-Wise Production Distribution
+                </h5>
+                <span class="text-secondary small">Cutting → Sewing → Checking → Finishing → Packing</span>
+            </div>
+            <div style="position: relative; height: 280px;">
+                <canvas id="chartDepartmentWise"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bundle Status Distribution (Pie Chart) -->
+    <div class="col-lg-4">
+        <div class="card glass-card p-4 h-100">
+            <h5 class="fw-bold text-light mb-3">
+                <i class="fa-solid fa-chart-pie text-primary me-2"></i>Bundle Status Ratio
+            </h5>
+            <div style="position: relative; height: 260px;">
+                <canvas id="chartStatusRatio"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Operation Activities Log -->
+<div class="row">
+    <div class="col-12">
+        <div class="card glass-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-light mb-0">
+                    <i class="fa-solid fa-clock-rotate-left text-warning me-2"></i>Recent Department Scan Activities
+                </h5>
+                <a href="{{ url_for('bundle_history') }}" class="btn btn-outline-primary btn-sm">View All Bundles</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Bundle ID</th>
+                            <th>Department</th>
+                            <th>Supervisor</th>
+                            <th>Timestamp</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableRecentActivities">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-3">Loading real-time operational feeds...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let deptBarChart = null;
+let statusPieChart = null;
+
+document.addEventListener('DOMContentLoaded', function () {
+    initCharts();
+    fetchDashboardData();
+
+    // Auto Refresh metrics every 10 seconds
+    setInterval(fetchDashboardData, 10000);
+
+    document.getElementById('btnRefreshDashboard').addEventListener('click', fetchDashboardData);
+});
+
+function initCharts() {
+    // Bar Chart
+    const ctxBar = document.getElementById('chartDepartmentWise').getContext('2d');
+    deptBarChart = new Chart(ctxBar, {
+        type: 'bar',
+        data: {
+            labels: ['Cutting', 'Sewing', 'Checking', 'Finishing', 'Packing'],
+            datasets: [{
+                label: 'Active Bundles',
+                data: [0, 0, 0, 0, 0],
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.7)',
+                    'rgba(16, 185, 129, 0.7)',
+                    'rgba(245, 158, 11, 0.7)',
+                    'rgba(139, 92, 246, 0.7)',
+                    'rgba(6, 182, 212, 0.7)'
+                ],
+                borderColor: [
+                    '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#06B6D4'
+                ],
+                borderWidth: 1.5,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#334155' },
+                    ticks: { color: '#94A3B8' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94A3B8' }
+                }
+            }
+        }
+    });
+
+    // Pie Chart
+    const ctxPie = document.getElementById('chartStatusRatio').getContext('2d');
+    statusPieChart = new Chart(ctxPie, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Running', 'Completed'],
+            datasets: [{
+                data: [0, 0, 0],
+                backgroundColor: ['#F59E0B', '#3B82F6', '#10B981'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { color: '#94A3B8', padding: 15 }
+                }
+            }
+        }
+    });
+}
+
+function fetchDashboardData() {
+    fetch('/api/dashboard-data')
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('cardTotalBundles').textContent = data.total_bundles;
+            document.getElementById('cardRunningBundles').textContent = data.running_bundles;
+            document.getElementById('cardCompletedBundles').textContent = data.completed_bundles;
+            document.getElementById('cardTodayPieces').textContent = data.today_pieces;
+
+            // Update Bar Chart
+            deptBarChart.data.datasets[0].data = [
+                data.dept_counts.Cutting || 0,
+                data.dept_counts.Sewing || 0,
+                data.dept_counts.Checking || 0,
+                data.dept_counts.Finishing || 0,
+                data.dept_counts.Packing || 0
+            ];
+            deptBarChart.update();
+
+            // Update Pie Chart
+            statusPieChart.data.datasets[0].data = [
+                data.pending_bundles,
+                data.running_bundles,
+                data.completed_bundles
+            ];
+            statusPieChart.update();
+
+            // Render Recent Activities Table
+            const tbody = document.getElementById('tableRecentActivities');
+            tbody.innerHTML = '';
+
+            if (data.recent_activities && data.recent_activities.length > 0) {
+                data.recent_activities.forEach(act => {
+                    const tr = document.createElement('tr');
+                    const badgeClass = act.status === 'Completed' ? 'badge-completed' : 'badge-running';
+                    const delayTag = act.is_delayed ? '<span class="badge badge-delay ms-1">Delay</span>' : '';
+                    
+                    tr.innerHTML = `
+                        <td><a href="/bundle/view/${act.bundle_id}" class="fw-bold text-info text-decoration-none">${act.bundle_id}</a></td>
+                        <td><span class="badge bg-secondary">${act.department}</span></td>
+                        <td>${act.supervisor}</td>
+                        <td><i class="fa-regular fa-clock me-1 text-muted"></i>${act.time}</td>
+                        <td>${act.duration}</td>
+                        <td><span class="badge ${badgeClass}">${act.status}</span>${delayTag}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            } else {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-3">No activity logs recorded yet.</td></tr>`;
+            }
+        });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Garment Bundles Directory - GarmentTrack{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-light mb-1">
+            <i class="fa-solid fa-boxes-stacked text-primary me-2"></i>Garment Bundles Directory
+        </h2>
+        <p class="text-secondary small mb-0">Search and track status of all manufacturing garment lots</p>
+    </div>
+    {% if current_user.department == 'Cutting' or current_user.role == 'Admin' %}
+    <a href="{{ url_for('create_bundle') }}" class="btn btn-primary-custom">
+        <i class="fa-solid fa-plus me-1"></i> Create Bundle
+    </a>
+    {% endif %}
+</div>
+
+<!-- Search & Filter Card -->
+<div class="card glass-card p-3 mb-4">
+    <form method="GET" action="{{ url_for('bundle_history') }}" class="row g-2 align-items-center">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text bg-dark border-secondary text-secondary"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" class="form-control bg-dark text-light border-secondary" name="search" value="{{ search_query }}" placeholder="Search Bundle ID, Style, PO, Buyer, Color...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select bg-dark text-light border-secondary" name="status">
+                <option value="">All Statuses</option>
+                <option value="Pending" {% if request.args.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+                <option value="Running" {% if request.args.get('status') == 'Running' %}selected{% endif %}>Running</option>
+                <option value="Completed" {% if request.args.get('status') == 'Completed' %}selected{% endif %}>Completed</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select bg-dark text-light border-secondary" name="dept">
+                <option value="">All Departments</option>
+                <option value="Cutting" {% if request.args.get('dept') == 'Cutting' %}selected{% endif %}>Cutting</option>
+                <option value="Sewing" {% if request.args.get('dept') == 'Sewing' %}selected{% endif %}>Sewing</option>
+                <option value="Checking" {% if request.args.get('dept') == 'Checking' %}selected{% endif %}>Checking</option>
+                <option value="Finishing" {% if request.args.get('dept') == 'Finishing' %}selected{% endif %}>Finishing</option>
+                <option value="Packing" {% if request.args.get('dept') == 'Packing' %}selected{% endif %}>Packing</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-secondary w-100">Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Bundles Table -->
+<div class="card glass-card p-4">
+    <div class="table-responsive">
+        <table class="table table-custom align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>QR Label</th>
+                    <th>Bundle ID</th>
+                    <th>Style & PO</th>
+                    <th>Buyer</th>
+                    <th>Color / Size</th>
+                    <th>Qty</th>
+                    <th>Current Dept</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if bundles %}
+                    {% for b in bundles %}
+                    <tr>
+                        <td>
+                            {% if b.qr_path %}
+                            <img src="{{ b.qr_path }}" alt="QR" width="42" height="42" class="rounded bg-white p-1">
+                            {% else %}
+                            <i class="fa-solid fa-qrcode fs-3 text-secondary"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('view_bundle', bundle_id=b.bundle_id) }}" class="fw-bold text-info text-decoration-none">
+                                {{ b.bundle_id }}
+                            </a>
+                            <div class="fs-7 text-muted">{{ b.created_date.strftime('%d %b %Y') if b.created_date else '' }}</div>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-light">{{ b.style_no }}</div>
+                            <div class="fs-7 text-secondary">PO: {{ b.po_no }}</div>
+                        </td>
+                        <td>{{ b.buyer }}</td>
+                        <td>
+                            <span class="text-light">{{ b.color }}</span> / <span class="badge bg-secondary">{{ b.size }}</span>
+                        </td>
+                        <td class="fw-bold text-warning">{{ b.quantity }} Pcs</td>
+                        <td>
+                            <span class="badge bg-primary bg-opacity-20 text-primary border border-primary px-2 py-1">
+                                {{ b.current_department }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if b.current_status == 'Completed' %}
+                                <span class="badge badge-completed">Completed</span>
+                            {% elif b.current_status == 'Running' %}
+                                <span class="badge badge-running">Running</span>
+                            {% else %}
+                                <span class="badge badge-pending">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{{ url_for('view_bundle', bundle_id=b.bundle_id) }}" class="btn btn-outline-info btn-sm me-1" title="View Timeline">
+                                <i class="fa-solid fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('reprint_qr', bundle_id=b.bundle_id) }}" class="btn btn-outline-light btn-sm" title="Reprint QR Label" target="_blank">
+                                <i class="fa-solid fa-print"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">No garment bundles found matching criteria.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

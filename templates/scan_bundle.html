@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}QR Scan Module - Garment Bundle Operation Tracking{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- QR Scanner Control Box Column -->
+    <div class="col-lg-5 col-xl-4">
+        <div class="card glass-card p-4 text-center">
+            <h4 class="fw-bold text-light mb-1">
+                <i class="fa-solid fa-qrcode text-primary me-2"></i>QR Code Scanner
+            </h4>
+            <p class="text-secondary small mb-3">Scan bundle QR label via webcam camera or USB handheld scanner</p>
+
+            <!-- Feedback Alert Banner -->
+            <div id="scanAlertFeedback" class="alert d-none" role="alert"></div>
+
+            <!-- Webcam Preview Region -->
+            <div id="qr-reader" class="rounded overflow-hidden mb-3 border border-secondary" style="display: none; width: 100%;"></div>
+
+            <!-- Camera Toggle Controls -->
+            <div class="mb-4">
+                <button id="btnStartCamera" class="btn btn-primary-custom w-100 py-2">
+                    <i class="fa-solid fa-camera me-2"></i> Open Camera Stream
+                </button>
+                <button id="btnStopCamera" class="btn btn-outline-danger w-100 py-2 d-none">
+                    <i class="fa-solid fa-camera-rotate me-2"></i> Close Camera
+                </button>
+            </div>
+
+            <div class="text-muted small my-2 border-top border-bottom border-secondary py-2">
+                <i class="fa-solid fa-keyboard me-1"></i> USB Scanner Ready (Point & Click Scan)
+            </div>
+
+            <!-- Manual / USB Input Fallback Form -->
+            <form id="formManualScan" class="mt-3">
+                <label for="manualQrInput" class="form-label text-secondary small fw-bold text-start w-100">MANUAL BUNDLE ID LOOKUP</label>
+                <div class="input-group mb-2">
+                    <input type="text" id="manualQrInput" class="form-control bg-dark text-light border-secondary" placeholder="Scan or enter Bundle ID..." required>
+                    <button type="submit" id="btnSubmitScan" class="btn btn-secondary">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bundle Information & Operation Action Controls -->
+    <div class="col-lg-7 col-xl-8">
+        <!-- Initial Blank Placeholder -->
+        <div id="scanPlaceholderCard" class="card glass-card p-5 text-center my-auto">
+            <i class="fa-solid fa-barcode text-secondary display-1 opacity-25 mb-3"></i>
+            <h4 class="text-secondary">Ready to Scan Garment Bundle</h4>
+            <p class="text-muted small">Scan any QR code using your webcam stream or USB barcode reader to view bundle details and log operations.</p>
+        </div>
+
+        <!-- Bundle Detail & Action Control Card (Hidden until scan) -->
+        <div id="bundleDetailsCard" class="card glass-card p-4 d-none">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-secondary">
+                <div>
+                    <span class="badge bg-secondary mb-1">Active Scan</span>
+                    <h3 class="fw-bold text-light mb-0" id="dispBundleId">BND-000000</h3>
+                </div>
+                <div class="text-end">
+                    <span class="text-secondary small d-block">Current Department</span>
+                    <span class="fw-bold text-info fs-5" id="dispCurrentDept">Cutting</span>
+                    <div><span id="dispCurrentStatus" class="badge badge-pending">Pending</span></div>
+                </div>
+            </div>
+
+            <!-- Bundle Specifications Grid -->
+            <div class="row g-3 bg-dark bg-opacity-50 p-3 rounded-3 mb-4 border border-secondary">
+                <div class="col-6 col-md-3">
+                    <span class="text-muted fs-7 d-block">STYLE NO</span>
+                    <strong class="text-light" id="dispStyle">--</strong>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted fs-7 d-block">PO NUMBER</span>
+                    <strong class="text-light" id="dispPO">--</strong>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted fs-7 d-block">BUYER</span>
+                    <strong class="text-light" id="dispBuyer">--</strong>
+                </div>
+                <div class="col-6 col-md-3">
+                    <span class="text-muted fs-7 d-block">COLOR / SIZE</span>
+                    <strong class="text-light"><span id="dispColor">--</span> / <span id="dispSize">--</span></strong>
+                </div>
+                <div class="col-6 col-md-3 mt-2">
+                    <span class="text-muted fs-7 d-block">QUANTITY</span>
+                    <strong class="text-warning" id="dispQty">0 Pcs</strong>
+                </div>
+                <div class="col-6 col-md-9 mt-2">
+                    <span class="text-muted fs-7 d-block">FABRIC SPECIFICATION</span>
+                    <span class="text-light" id="dispFabric">--</span>
+                </div>
+            </div>
+
+            <!-- Department Operation Action Triggers -->
+            <div class="p-3 bg-dark bg-opacity-75 rounded-3 mb-4 border border-primary border-opacity-50">
+                <h5 class="fw-bold text-light mb-2">
+                    <i class="fa-solid fa-play-circle text-primary me-2"></i>Supervisor Department Controls
+                </h5>
+                
+                <div id="workflowAlertMessage" class="alert alert-info py-2 small mb-3">
+                    Scanning bundle... checking process eligibility.
+                </div>
+
+                <div class="d-flex gap-3">
+                    <button id="btnStartOperation" class="btn btn-primary-custom flex-fill py-3 d-none" disabled>
+                        <i class="fa-solid fa-play me-2"></i> START OPERATION
+                    </button>
+                    <button id="btnCompleteOperation" class="btn btn-success-custom flex-fill py-3 d-none" disabled>
+                        <i class="fa-solid fa-circle-check me-2"></i> COMPLETE OPERATION
+                    </button>
+                </div>
+            </div>
+
+            <!-- Operations History Table for this Bundle -->
+            <h5 class="fw-bold text-light mb-3">
+                <i class="fa-solid fa-timeline text-secondary me-2"></i>Operation Tracking Log
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Supervisor</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Duration</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableOperationHistoryBody">
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No operations logged.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/qr_scanner.js') }}"></script>
+{% endblock %}
